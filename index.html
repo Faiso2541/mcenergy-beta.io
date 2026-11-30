@@ -2598,7 +2598,7 @@
 <!-- repeats at the foot of every printed page -->
 <div class="print-foot" aria-hidden="true">
   <span class="pf-l" id="pfCompany">McEnergy Evolution Co., Ltd.</span>
-  <span class="pf-c" id="pfDoc">Service &amp; Maintenance Report</span>
+  <span class="pf-c" id="pfDoc"></span>
   <span class="pf-form">F-EN-011 Rev.00 (27/11/69)</span>
   <span class="pf-r">Confidential</span>
 </div>
@@ -6275,15 +6275,10 @@
   function val(id){ var el = $(id); return el ? el.value : ''; }
 
   function syncFooter(){
+    /* ท้ายหน้าไม่แสดงหัวข้อรายงาน (ลูกค้า · งาน) แล้ว เหลือชื่อบริษัทซ้าย และ CONFIDENTIAL ขวา
+       ช่องกลางคงไว้เปล่า ๆ เป็นตัวดันให้ CONFIDENTIAL ชิดขวา */
     var el = $('pfDoc');
-    if(!el) return;
-    var bits = [];
-    /* ไม่แสดงเลข Report ในท้ายหน้าแล้ว (ยังใช้ตั้งชื่อไฟล์บน Drive) */
-    var cust = customerName().trim();
-    var job  = val('customerDetail').trim();
-    if(cust) bits.push(cust);
-    if(job)  bits.push(job);
-    el.textContent = bits.length ? bits.join('  ·  ') : 'Service & Maintenance Report';
+    if(el){ el.textContent = ''; }
   }
 
   function syncCover(){
@@ -6940,6 +6935,7 @@
           'display:flex;align-items:baseline;justify-content:space-between;' +
           'gap:6mm;padding-top:2.2mm;border-top:.6pt solid #C2C7DC;' +
           'font-size:7.5pt;line-height:1.3;color:#5A6178;background:transparent;';
+        var footCopies = [];
         Array.prototype.forEach.call(body.querySelectorAll('.wrap > *'), function(pg){
           var c = pg.className || '';
           if(c.indexOf('cover-page') !== -1){
@@ -6967,6 +6963,15 @@
           f.removeAttribute('aria-hidden');
           f.style.cssText = FOOT_CSS;
           pg.appendChild(f);
+          footCopies.push(f);
+        });
+        /* เลขฟอร์ม F-EN-011 แสดงเฉพาะหน้า 2 (แผ่นแรกหลังปก) กับหน้าสุดท้าย
+           หน้าปกมีเลขฟอร์มของตัวเองอยู่มุมขวาบนแล้ว */
+        footCopies.forEach(function(f, i){
+          if(i !== 0 && i !== footCopies.length - 1){
+            var fm = f.querySelector('.pf-form');
+            if(fm){ fm.parentNode.removeChild(fm); }
+          }
         });
       }
 
